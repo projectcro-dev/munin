@@ -1,3 +1,5 @@
+<p>An offline, privacy-first lunar and cycles companion for Android. No accounts, no network access, no tracking, no permissions.</p>
+
 <p>Munin measures time by the Moon.</p>
 
 <p>Enter your birth date and time, and Munin counts how many synodic and sidereal months you have lived, your age in lunar years of twelve moons, and when your next lunar birthday arrives: the moment the Moon returns to the phase it held when you were born.</p>

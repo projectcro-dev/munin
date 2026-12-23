@@ -1,1 +1,1 @@
-Counts your age in moons. No network, no permissions, no tracking.
+Offline, privacy-first lunar and cycles companion. No network, no permissions.
