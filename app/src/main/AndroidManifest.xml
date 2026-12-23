@@ -2,7 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No permissions at all: no INTERNET, no location. Everything is computed on-device. -->
+    <!-- No permissions at all: no INTERNET, no location. Everything is computed on-device.
+         AndroidX core adds an internal DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION for registerReceiver();
+         Munin registers no receivers, so it is removed to keep the permission list empty. -->
+    <permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
+    <uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
 
     <application
         android:allowBackup="false"

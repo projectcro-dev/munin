@@ -1,0 +1,1 @@
+First public release. Removes an unused internal permission that a library added, so Munin requests no permissions at all.
