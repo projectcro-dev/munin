@@ -1,0 +1,1 @@
+Adds store screenshots. Removes a card on the Sky screen that described features not yet built. Build tooling updated (Kotlin 1.9.22). No new permissions; still none at all.

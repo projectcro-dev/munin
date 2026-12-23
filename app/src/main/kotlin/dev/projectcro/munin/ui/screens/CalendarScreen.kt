@@ -77,13 +77,13 @@ val EVENT_KEY = mapOf(
 )
 private val MARK = mapOf(EventKind.PHASE_RETURN to "◆", EventKind.LUNAR_YEAR to "❂", EventKind.SIDEREAL_RETURN to "✦", EventKind.TROPICAL_RETURN to "✧")
 
-private data class Cell(val date: LocalDate, val phase: Double, val lunarDay: Int)
-private data class MonthData(val month: YearMonth, val cells: List<Cell>, val events: List<LunarEvent>, val byDay: Map<LocalDate, List<LunarEvent>>)
+internal data class Cell(val date: LocalDate, val phase: Double, val lunarDay: Int)
+internal data class MonthData(val month: YearMonth, val cells: List<Cell>, val events: List<LunarEvent>, val byDay: Map<LocalDate, List<LunarEvent>>)
 
 private fun timeAt(d: LocalDate, h: Int, zone: ZoneId) = Time.fromMillisecondsSince1970(d.atTime(LocalTime.of(h, 0)).atZone(zone).toInstant().toEpochMilli())
 private fun dateOf(t: Time, zone: ZoneId) = Instant.ofEpochMilli(t.toMillisecondsSince1970()).atZone(zone).toLocalDate()
 
-private fun computeMonth(month: YearMonth, birth: MoonState, zone: ZoneId): MonthData {
+internal fun computeMonth(month: YearMonth, birth: MoonState, zone: ZoneId): MonthData {
     val first = month.atDay(1)
     val gridStart = first.minusDays((first.dayOfWeek.value % 7).toLong())  // Sunday-first
     val cells = (0 until 42).map { i ->
@@ -98,13 +98,13 @@ private fun computeMonth(month: YearMonth, birth: MoonState, zone: ZoneId): Mont
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CalendarScreen(birth: MoonState, frame: Frame, mirror: Boolean, now: Time, observer: Observer?) {
+internal fun CalendarScreen(birth: MoonState, frame: Frame, mirror: Boolean, now: Time, observer: Observer?, preloadedData: MonthData? = null) {
     val zone = ZoneId.systemDefault()
     val today = dateOf(now, zone)
     var month by remember(today.year, today.monthValue) { mutableStateOf(YearMonth.from(today)) }
     var selected by remember(today) { mutableStateOf(today) }
-    val data by produceState<MonthData?>(null, month, birth.time.ut) {
-        value = withContext(Dispatchers.Default) { computeMonth(month, birth, zone) }
+    val data by produceState<MonthData?>(preloadedData, month, birth.time.ut) {
+        value = preloadedData ?: withContext(Dispatchers.Default) { computeMonth(month, birth, zone) }
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp)) {

@@ -40,10 +40,10 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SkyScreen(r: Report, frame: Frame, corvusNext: (Time) -> Time?) {
+fun SkyScreen(r: Report, frame: Frame, corvusNext: (Time) -> Time?, preloadedCorvus: Time? = null) {
     val t = r.now.time
     val bodies = Lunar.skyBodies(t)
-    val corvus by produceState<Time?>(null, t.ut.toLong()) { value = withContext(Dispatchers.Default) { corvusNext(t) } }
+    val corvus by produceState<Time?>(preloadedCorvus, t.ut.toLong()) { value = withContext(Dispatchers.Default) { corvusNext(t) } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
         SectionCard("Ecliptic · ${frame.label}", "ecliptic") {
             EclipticStrip(r, bodies, frame)
@@ -85,9 +85,6 @@ fun SkyScreen(r: Report, frame: Frame, corvusNext: (Time) -> Time?) {
                 corvus?.let { "${Fmt.day(it)}\nin ${Fmt.until(it, t)}" } ?: "searching…", "corvus", showDivider = false)
         }
 
-        SectionCard("Coming later") {
-            Hint("Full star map: bundled bright-star catalog plus constellation lines, an alt/az sky dome for your location, and the Moon's path across the night. Everything still offline.")
-        }
     }
 }
 
