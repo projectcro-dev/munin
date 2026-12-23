@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset=utf-8><title>Munin icon options</title>
+<style>
+body{background:#111;color:#ddd;font:14px system-ui;margin:24px}
+h2{font-weight:600;font-size:15px;margin:0 0 6px;color:#fff}
+.opts{display:grid;grid-template-columns:repeat(4,240px);gap:28px}
+.opt p{color:#8d8794;font-size:12px;margin:6px 0 0;line-height:1.35}
+.big{width:192px;height:192px;border-radius:44px;overflow:hidden;box-shadow:0 8px 30px #000}
+.row{display:flex;gap:14px;align-items:flex-end;margin-top:12px}
+.circle{border-radius:50%;overflow:hidden} .squircle{border-radius:28%;overflow:hidden}
+.home{margin-top:34px;padding:22px;border-radius:24px;background:linear-gradient(160deg,#2a1838,#0d0d0d 70%);display:inline-flex;gap:26px}
+.home div{text-align:center;font-size:11px;color:#ccc}
+</style></head><body>
+<svg width=0 height=0 style="position:absolute"><defs>
+ <path id=crow d="m 154.33111,229.70079 c -1.10153,-2.25589 -3.13317,-6.43113 -4.51478,-9.27832 -1.3816,-2.84719 -2.53895,-5.17591 -2.57188,-5.17494 -0.0329,10e-4 -2.21397,3.35439 -4.84675,7.45205 -7.51142,11.69079 -7.03527,10.98773 -7.15436,10.56392 -0.0555,-0.1976 -0.98662,-5.66095 -2.06913,-12.14079 -1.08251,-6.47984 -1.98364,-11.79524 -2.0025,-11.81204 -0.0189,-0.0168 -3.53714,2.1678 -7.81838,4.85462 -4.28124,2.68683 -7.8199,4.8497 -7.86369,4.80637 -0.0438,-0.0433 1.58671,-8.10834 3.62332,-17.92226 2.03661,-9.81392 3.68913,-17.90726 3.67226,-17.98518 -0.0225,-0.10423 -51.95798,-40.33953 -53.303259,-41.29499 -0.208317,-0.14795 0.149504,-1.13375 6.179033,-17.02314 3.520087,-9.27635 6.360836,-16.88194 6.312781,-16.90131 -0.08338,-0.0336 -53.309247,10.22347 -53.612274,10.33155 -0.08022,0.0286 -0.174746,0.005 -0.210055,-0.0519 -0.0353,-0.0571 10.431047,-8.41626 23.258572,-18.575854 12.827529,-10.15958 23.363674,-18.50699 23.413661,-18.54979 0.04998,-0.0428 0.998827,-4.61614 2.108541,-10.16297 1.109709,-5.54684 2.038828,-10.103544 2.064704,-10.126016 0.140452,-0.121974 42.879046,-16.978989 42.926796,-16.931245 0.0314,0.03135 1.72797,14.089767 3.77026,31.240921 2.04229,17.15115 3.73682,31.291694 3.76562,31.423424 0.0288,0.13173 6.17082,10.06659 13.64893,22.07747 l 13.59656,21.83796 v 41.72201 c 0,37.60435 -0.0183,41.72202 -0.18562,41.72202 -0.12506,0 -0.83904,-1.33821 -2.18836,-4.10161 z M 98.313059,94.037296 c 2.115281,-0.41114 4.100361,-2.3542 4.699051,-4.59957 0.21338,-0.80027 0.2046,-2.36278 -0.0181,-3.21769 -0.4025,-1.54534 -1.18652,-2.67295 -2.49701,-3.59136 -1.408834,-0.98732 -2.894614,-1.35505 -4.565767,-1.13001 -1.97047,0.26534 -3.923166,1.64608 -4.76798,3.37141 -1.216713,2.48486 -0.839556,5.32213 0.967243,7.27635 1.609693,1.74103 3.686138,2.37609 6.182545,1.89087 z" fill-rule="evenodd"/>
+ <radialGradient id=moonA cx=40% cy=36% r=70%><stop offset=0 stop-color="#fffdf5"/><stop offset=.6 stop-color="#e6e0d0"/><stop offset=1 stop-color="#b8b09e"/></radialGradient>
+ <radialGradient id=moonP cx=40% cy=36% r=70%><stop offset=0 stop-color="#e9d6f5"/><stop offset=.55 stop-color="#b58ad0"/><stop offset=1 stop-color="#6d3a8c"/></radialGradient>
+ <radialGradient id=moonG cx=40% cy=36% r=70%><stop offset=0 stop-color="#fff2c4"/><stop offset=.6 stop-color="#e2c063"/><stop offset=1 stop-color="#9c7a22"/></radialGradient>
+ <radialGradient id=glowP r=50%><stop offset=.55 stop-color="#9B59B6" stop-opacity=".55"/><stop offset="1" stop-color="#9B59B6" stop-opacity="0"/></radialGradient>
+ <radialGradient id=bg cx=50% cy=40% r=75%><stop offset=0 stop-color="#24142e"/><stop offset=1 stop-color="#0D0D0D"/></radialGradient>
+ <g id=maria fill="#5c5566" opacity=".12"><ellipse cx=-8 cy=-9 rx=7 ry=5.5/><ellipse cx=5 cy=-12 rx=5 ry=4/><ellipse cx=8 cy=2 rx=6 ry=7/><ellipse cx=-12 cy=4 rx=6 ry=8/></g>
+ <!-- crow placed in 108dp adaptive icon space: centre (54,54), safe zone r=33 -->
+ <g id=crowPlaced transform="translate(52,60) scale(.34) translate(-92.4,-138.8)"><use href="#crow"/></g>
+ <!-- A: full moon -->
+ <symbol id=A viewBox="0 0 108 108"><rect width=108 height=108 fill="url(#bg)"/>
+   <circle cx=60 cy=46 r=34 fill="url(#glowP)"/><g transform="translate(60,46)"><circle r=25 fill="url(#moonA)"/><use href="#maria" transform="scale(1.2)"/></g>
+   <use href="#crowPlaced" fill="#050505" stroke="#9B59B6" stroke-width="2.2" stroke-opacity=".65"/></symbol>
+ <!-- B: crescent -->
+ <symbol id=B viewBox="0 0 108 108"><rect width=108 height=108 fill="url(#bg)"/>
+   <circle cx=58 cy=48 r=34 fill="url(#glowP)" opacity=".7"/>
+   <circle cx=58 cy=48 r=29 fill="#2a2433" opacity=".55"/>
+   <mask id=cres><circle cx=58 cy=48 r=29 fill="#fff"/><circle cx=45 cy=41 r=26 fill="#000"/></mask>
+   <circle cx=58 cy=48 r=29 fill="url(#moonA)" mask="url(#cres)"/>
+   <use href="#crowPlaced" fill="#050505" stroke="#E9E4D8" stroke-width="1.6" stroke-opacity=".35"/></symbol>
+ <!-- C: purple MURDER moon -->
+ <symbol id=C viewBox="0 0 108 108"><rect width=108 height=108 fill="#0D0D0D"/>
+   <circle cx=60 cy=46 r=36 fill="url(#glowP)"/><g transform="translate(60,46)"><circle r=26 fill="url(#moonP)"/><use href="#maria" transform="scale(1.25)" opacity=".8"/></g>
+   <use href="#crowPlaced" fill="#000" stroke="#000" stroke-width="1"/></symbol>
+ <!-- D: gold harvest moon, phase ring -->
+ <symbol id=D viewBox="0 0 108 108"><rect width=108 height=108 fill="url(#bg)"/>
+   <circle cx=54 cy=54 r=40 fill="none" stroke="#4A2361" stroke-width="2.5"/>
+   <circle cx=54 cy=54 r=40 fill="none" stroke="#9B59B6" stroke-width="2.5" stroke-dasharray="62.8 251.3" transform="rotate(-90 54 54)" stroke-linecap="round"/>
+   <g transform="translate(60,46)"><circle r=25 fill="url(#moonG)"/><use href="#maria" transform="scale(1.2)" opacity=".7"/></g>
+   <use href="#crowPlaced" fill="#050505" stroke="#D4AF37" stroke-width="1.6" stroke-opacity=".45"/></symbol>
+
+ <symbol id=A2 viewBox="0 0 108 108"><rect width=108 height=108 fill="url(#bg)"/>
+   <circle cx=53 cy=48 r=35 fill="url(#glowP)"/><g transform="translate(53,48)"><circle r=26 fill="url(#moonA)"/><use href="#maria" transform="scale(1.25)"/></g>
+   <use href="#crowPlaced" fill="#050505" stroke="#9B59B6" stroke-width="2.2" stroke-opacity=".65"/></symbol>
+ <symbol id=C2 viewBox="0 0 108 108"><rect width=108 height=108 fill="#0D0D0D"/>
+   <circle cx=53 cy=48 r=36 fill="url(#glowP)"/><g transform="translate(53,48)"><circle r=26 fill="url(#moonP)"/><use href="#maria" transform="scale(1.25)" opacity=".8"/></g>
+   <use href="#crowPlaced" fill="#000" stroke="#000" stroke-width="1"/></symbol>
+</defs></svg>
+
+<div class=opts>
+ <div class=opt><h2>A · Full moon</h2><svg class=big viewBox="0 0 108 108"><use href="#A"/></svg>
+   <div class=row><svg class=circle width=72 height=72><use href="#A"/></svg><svg class=squircle width=48 height=48><use href="#A"/></svg><svg class=circle width=32 height=32><use href="#A"/></svg></div>
+   <p>Classic silhouette against a pale full moon, purple halo and rim (MURDER theme).</p></div>
+ <div class=opt><h2>B · Crescent</h2><svg class=big viewBox="0 0 108 108"><use href="#B"/></svg>
+   <div class=row><svg class=circle width=72 height=72><use href="#B"/></svg><svg class=squircle width=48 height=48><use href="#B"/></svg><svg class=circle width=32 height=32><use href="#B"/></svg></div>
+   <p>Crescent cradling the crow; more negative space, reads "night".</p></div>
+ <div class=opt><h2>C · Murder moon</h2><svg class=big viewBox="0 0 108 108"><use href="#C"/></svg>
+   <div class=row><svg class=circle width=72 height=72><use href="#C"/></svg><svg class=squircle width=48 height=48><use href="#C"/></svg><svg class=circle width=32 height=32><use href="#C"/></svg></div>
+   <p>Purple-tinted moon; strongest family resemblance.</p></div>
+ <div class=opt><h2>D · Cycle ring</h2><svg class=big viewBox="0 0 108 108"><use href="#D"/></svg>
+   <div class=row><svg class=circle width=72 height=72><use href="#D"/></svg><svg class=squircle width=48 height=48><use href="#D"/></svg><svg class=circle width=32 height=32><use href="#D"/></svg></div>
+   <p>Gold moon + purple progress ring = "time elapsed" theme; echoes the Cycles dial.</p></div>
+</div>
+<h2 style="margin:40px 0 12px;font-size:17px">Moon offset vs. centred (beak inside the moon)</h2><div class=opts><div class=opt><h2>A · offset (original)</h2><svg class=big viewBox="0 0 108 108"><use href="#A"/></svg>
+   <div class=row><svg class=circle width=72 height=72><use href="#A"/></svg><svg class=squircle width=48 height=48><use href="#A"/></svg><svg class=circle width=32 height=32><use href="#A"/></svg></div>
+   <p>Moon up-right; beak breaks the edge.</p></div><div class=opt><h2>A2 · centred</h2><svg class=big viewBox="0 0 108 108"><use href="#A2"/></svg>
+   <div class=row><svg class=circle width=72 height=72><use href="#A2"/></svg><svg class=squircle width=48 height=48><use href="#A2"/></svg><svg class=circle width=32 height=32><use href="#A2"/></svg></div>
+   <p>Moon shifted left/down; beak fully inside the disc.</p></div><div class=opt><h2>C · offset (original)</h2><svg class=big viewBox="0 0 108 108"><use href="#C"/></svg>
+   <div class=row><svg class=circle width=72 height=72><use href="#C"/></svg><svg class=squircle width=48 height=48><use href="#C"/></svg><svg class=circle width=32 height=32><use href="#C"/></svg></div>
+   <p>Purple moon up-right.</p></div><div class=opt><h2>C2 · centred</h2><svg class=big viewBox="0 0 108 108"><use href="#C2"/></svg>
+   <div class=row><svg class=circle width=72 height=72><use href="#C2"/></svg><svg class=squircle width=48 height=48><use href="#C2"/></svg><svg class=circle width=32 height=32><use href="#C2"/></svg></div>
+   <p>Purple moon centred; beak inside.</p></div></div>
+<div class=home>
+ <div><svg class=circle width=56 height=56><use href="#A"/></svg><br>A</div>
+ <div><svg class=circle width=56 height=56><use href="#B"/></svg><br>B</div>
+ <div><svg class=circle width=56 height=56><use href="#C"/></svg><br>C</div>
+ <div><svg class=circle width=56 height=56><use href="#D"/></svg><br>D</div>
+ <div><svg class=circle width=56 height=56><use href="#A2"/></svg><br>A2</div>
+ <div><svg class=circle width=56 height=56><use href="#C2"/></svg><br>C2</div>
+</div>
+</body></html>

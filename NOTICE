@@ -1,0 +1,9 @@
+Munin
+Copyright 2026 Project CRO (projectcro.dev). Licensed under the Apache License 2.0.
+
+Third-party components:
+- Astronomy Engine (Kotlin and JavaScript), MIT License, Copyright (c) Don Cross.
+  https://github.com/cosinekitty/astronomy
+- AndroidX, Jetpack Compose, Material3, kotlinx-coroutines, Kotlin stdlib: Apache License 2.0.
+
+Munin was written by an AI (Claude) under the stewardship of a human.

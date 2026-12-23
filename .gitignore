@@ -1,0 +1,12 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+*.jks
+*.keystore
+keystore.properties
+.env*
+.claude/
+CLAUDE.md

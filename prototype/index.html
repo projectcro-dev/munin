@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUNIN · prototype</title>
+<style>
+  :root {
+    --bg: #0D0D0D; --surface: #1A1A1A; --surface2: #222027; --primary: #9B59B6; --primary2: #7D3C98;
+    --primaryDark: #4A2361; --on: #FFFFFF; --onSurface: #E0E0E0; --muted: #8d8794; --outline: #49454F;
+    --gold: #D4AF37; --sun: #F39C12; --moon: #E9E4D8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050505; color: var(--onSurface); font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; justify-content: center; padding: 24px 0; min-height: 100vh; }
+  .device { width: 412px; height: 892px; border-radius: 42px; padding: 10px; background: #000; box-shadow: 0 0 0 2px #2a2a2a, 0 30px 80px #000; }
+  .screen { width: 100%; height: 100%; border-radius: 34px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  @media (max-width: 440px) { body { padding: 0; } .device { width: 100vw; height: 100vh; border-radius: 0; padding: 0; } .screen { border-radius: 0; } }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header { padding: 18px 18px 8px; display: flex; align-items: center; justify-content: space-between; }
+  header .brand { font-weight: 700; letter-spacing: .18em; font-size: 13px; color: var(--on); }
+  header .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .seg { display: flex; background: var(--surface); border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--primaryDark); color: var(--on); }
+
+  main { flex: 1; overflow-y: auto; padding: 4px 16px 16px; scrollbar-width: none; }
+  main::-webkit-scrollbar { display: none; }
+
+  .scrub { padding: 8px 16px; display: flex; gap: 8px; align-items: center; border-top: 1px solid #1f1f1f; background: #101010; }
+  .scrub input { flex: 1; accent-color: var(--primary); }
+  .scrub .when { font-size: 11px; color: var(--muted); width: 92px; text-align: right; }
+  .scrub button, .btn { background: var(--surface2); color: var(--onSurface); border: 0; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: var(--on); }
+
+  nav { display: flex; background: #121212; padding: 6px 4px 14px; }
+  nav button { flex: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 11px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav button .ic { font-size: 18px; line-height: 22px; width: 56px; border-radius: 999px; }
+  nav button.on { color: var(--on); }
+  nav button.on .ic { background: var(--primaryDark); }
+
+  .hero { text-align: center; padding: 6px 0 4px; }
+  .hero h1 { margin: 6px 0 0; font-size: 22px; font-weight: 600; color: var(--on); }
+  .hero .sub { color: var(--muted); font-size: 13px; }
+  .card { background: var(--surface); border-radius: 16px; padding: 14px; margin-top: 12px; }
+  .card h3 { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-size: 16px; color: var(--on); }
+  .metric .v small { font-size: 11px; color: var(--muted); }
+  .big { font-size: 30px; font-weight: 600; color: var(--on); letter-spacing: -.01em; }
+  .gold { color: var(--gold); }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #252525; gap: 10px; }
+  .row:last-child { border-bottom: 0; }
+  .row .l { color: var(--onSurface); display: flex; align-items: center; gap: 8px; }
+  .row .r { color: var(--muted); font-size: 12px; text-align: right; }
+  .bar { height: 6px; border-radius: 3px; background: #2a2730; overflow: hidden; margin: 5px 0 10px; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, var(--primaryDark), var(--primary)); }
+  .bar.g > div { background: linear-gradient(90deg, #6b5a1e, var(--gold)); }
+  .hint { color: var(--muted); font-size: 12px; }
+  [data-def] { cursor: pointer; }
+  .def, [data-def] > .k, [data-def] > .l, td[data-def] { text-decoration: underline dotted #7a5f8f; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .row[data-def]:active, .metric[data-def]:active { background: #ffffff0a; }
+  header .info { background: none; border: 1px solid var(--outline); color: var(--muted); width: 26px; height: 26px; border-radius: 50%; font: inherit; font-size: 13px; cursor: pointer; margin-left: auto; margin-right: 8px; }
+  .sheet { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+  .sheet .scrim { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .2s; }
+  .sheet .panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 74%; overflow-y: auto; background: #1d1b22; border-radius: 22px 22px 0 0; padding: 10px 20px 28px; transform: translateY(100%); transition: transform .22s ease-out; box-shadow: 0 -10px 40px #000; }
+  .sheet.open { pointer-events: auto; } .sheet.open .scrim { opacity: .55; } .sheet.open .panel { transform: none; }
+  .panel .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--outline); margin: 0 auto 6px; }
+  .panel .top { display: flex; justify-content: space-between; align-items: center; min-height: 26px; }
+  .panel .top button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; }
+  .panel h2 { margin: 2px 0 0; font-size: 19px; color: var(--on); }
+  .panel .val { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: var(--primaryDark); color: var(--on); font-size: 13px; }
+  .panel .short { color: var(--onSurface); font-size: 14px; margin: 12px 0 4px; font-weight: 500; }
+  .panel p { color: #b9b3c2; font-size: 13px; margin: 8px 0; line-height: 1.5; }
+  .panel .formula { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: #141318; border-left: 3px solid var(--primary); padding: 8px 10px; border-radius: 6px; color: #d9cfe6; margin: 10px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips button { background: var(--surface2); border: 1px solid var(--outline); color: var(--onSurface); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; cursor: pointer; }
+  .welcome { text-align: center; }
+  .welcome h2 { font-size: 26px; letter-spacing: .14em; margin-top: 10px; }
+  .welcome .say { color: var(--primary); font-size: 14px; margin-top: 2px; }
+  .welcome .say small { color: var(--muted); }
+  .welcome .lore { text-align: left; }
+  .welcome blockquote { margin: 12px 0; padding: 8px 12px; border-left: 3px solid var(--primary); background: #141318; border-radius: 6px; color: #d9cfe6; font-style: italic; font-size: 13px; line-height: 1.55; text-align: left; }
+  .welcome blockquote cite { display: block; font-style: normal; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .welcome .tip { text-align: left; background: var(--surface2); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--onSurface); margin-top: 12px; }
+  .welcome .btn { width: 100%; padding: 11px; font-size: 14px; margin-top: 14px; }
+  .chip { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--primaryDark); color: var(--on); }
+
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .cal-head h2 { margin: 0; font-size: 17px; color: var(--on); font-weight: 600; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+  .cal .dow { text-align: center; font-size: 10px; color: var(--muted); padding-bottom: 2px; }
+  .cal .d { background: var(--surface); border-radius: 10px; padding: 4px 2px 3px; text-align: center; cursor: pointer; position: relative; border: 1px solid transparent; min-height: 64px; }
+  .cal .d.other { opacity: .3; }
+  .cal .d.today { border-color: var(--primary); }
+  .cal .d.sel { background: var(--primaryDark); }
+  .cal .d .n { font-size: 11px; color: var(--on); }
+  .cal .d .ld { font-size: 9px; color: var(--muted); }
+  .cal .d .marks { position: absolute; top: 2px; right: 4px; font-size: 9px; color: var(--gold); }
+  .cal .d.qtr .n { color: var(--primary); font-weight: 700; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); margin-top: 10px; }
+
+  .strip { overflow-x: auto; margin: 0 -14px; padding: 0 14px; scrollbar-width: thin; }
+  label.f { display: block; font-size: 11px; color: var(--muted); margin-top: 10px; }
+  label.f input, label.f select { display: block; width: 100%; margin-top: 4px; background: var(--surface2); border: 1px solid var(--outline); color: var(--on); border-radius: 8px; padding: 9px 10px; font: inherit; }
+  .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .f3 { display: grid; grid-template-columns: 1.3fr 1fr .8fr; gap: 0 8px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.t td { padding: 6px 2px; border-bottom: 1px solid #252525; }
+  table.t td:last-child { text-align: right; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="device"><div class="screen">
+  <header>
+    <div class="brand" id="brand" title="About Munin">MUNIN</div>
+    <button class="info" id="infoBtn" title="Glossary">?</button>
+    <div class="seg" id="frameSeg">
+      <button data-f="iau">IAU</button><button data-f="sidereal">Sidereal</button><button data-f="tropical">Tropical</button>
+    </div>
+  </header>
+  <main id="view"></main>
+  <div class="scrub" id="scrub">
+    <button id="nowBtn">Now</button>
+    <input type="range" id="shift" min="-720" max="720" step="1" value="0">
+    <div class="when num def" id="when" data-def="time-travel" data-val=""></div>
+  </div>
+  <nav id="nav">
+    <button data-t="moon"><span class="ic">☾</span>Moon</button>
+    <button data-t="cycles"><span class="ic">◎</span>Cycles</button>
+    <button data-t="calendar"><span class="ic">▦</span>Calendar</button>
+    <button data-t="sky"><span class="ic">✦</span>Sky</button>
+    <button data-t="birth"><span class="ic">⚲</span>Birth</button>
+  </nav>
+  <div class="sheet" id="sheet"><div class="scrim"></div><div class="panel" id="sheetPanel"></div></div>
+</div></div>
+
+<script src="lib/astronomy.browser.min.js"></script>
+<script src="lunar.js"></script>
+<script src="glossary.js"></script>
+<script src="moon-svg.js"></script>
+<script>
+'use strict';
+const A = Astronomy, L = Lunar;
+const $ = s => document.querySelector(s);
+
+// ---------- state ----------
+const DEFAULTS = { birthDate: '1990-06-15', birthTime: '10:30', birthTz: '-04:00', birthLat: '', birthLon: '', lat: '', lon: '', frame: 'iau' };
+const S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('munin') || '{}'));
+const save = () => localStorage.setItem('munin', JSON.stringify(S));
+const TABS = ['moon', 'cycles', 'calendar', 'sky', 'birth'];
+const [hTab, hFrame] = location.hash.slice(1).split('/');
+if (['iau', 'sidereal', 'tropical'].includes(hFrame)) S.frame = hFrame;
+let tab = TABS.includes(hTab) ? hTab : 'moon', shiftMs = 0, calCursor = null, calSel = null;
+
+const parseTz = s => { const m = /^([+-])?(\d{1,2})(?::?(\d{2}))?$/.exec((s || '').trim()); if (!m) return 0; const v = +m[2] * 60 + +(m[3] || 0); return m[1] === '-' ? -v : v; };
+function birthInstant() {
+  const [y, mo, d] = S.birthDate.split('-').map(Number), [hh, mm] = S.birthTime.split(':').map(Number);
+  return new Date(Date.UTC(y, mo - 1, d, hh, mm) - parseTz(S.birthTz) * 60000);
+}
+const observer = (la, lo) => { const a = parseFloat(la), o = parseFloat(lo); return isFinite(a) && isFinite(o) ? new A.Observer(a, o, 0) : null; };
+const nowDate = () => new Date(Date.now() + shiftMs);
+const south = () => parseFloat(S.lat) < 0;
+
+// ---------- formatting ----------
+const fmtWhen = d => (d instanceof Date ? d : d.date).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const fmtDay = d => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+const fmtTime = d => (d instanceof Date ? d : d.date).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+function fmtDeg(x) { const d = Math.floor(x), m = Math.floor((x - d) * 60); return `${d}°${String(m).padStart(2, '0')}′`; }
+function fmtSpan(days) {
+  const neg = days < 0; days = Math.abs(days);
+  const d = Math.floor(days), h = Math.floor((days - d) * 24), m = Math.round(((days - d) * 24 - h) * 60);
+  return (neg ? '−' : '') + (d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`);
+}
+const until = (t, from) => fmtSpan(t.ut - from.ut);
+const fx = (x, n) => x.toLocaleString(undefined, { minimumFractionDigits: n, maximumFractionDigits: n });
+const QNAMES = ['New Moon', 'First Quarter', 'Full Moon', 'Last Quarter'];
+const QPHASE = [0, 90, 180, 270];
+
+function place(st, frame = S.frame) {
+  if (frame === 'iau') return { name: st.constellation, deg: fmtDeg(st.star), lon: st.star };
+  const lon = st[frame], i = Math.floor(lon / 30);
+  return { name: `${L.SIGN_GLYPHS[i]} ${L.SIGNS[i]}`, deg: fmtDeg(lon % 30), lon };
+}
+const FRAME_KEY = { iau: 'iau', sidereal: 'sidereal-zodiac', tropical: 'tropical-zodiac' };
+const frameKey = () => FRAME_KEY[S.frame];
+const D = (key, html) => `<span class="def" data-def="${key}">${html}</span>`;
+const EVENT_KEY = { q: 'quarters', phase: 'lunar-birthday', lyear: 'lunar-year', sid: 'moon-return', trop: 'tropical-return', aps: 'apsis', node: 'node' };
+const frameLabel = () => ({ iau: 'IAU constellation', sidereal: 'Sidereal sign (Lahiri)', tropical: 'Tropical sign' })[S.frame];
+
+// ---------- moon drawing ----------
+const moonSVG = (phase, size, opts = {}) => MoonSVG(phase, size, { mirror: south(), ...opts });
+
+// ---------- shared computation ----------
+function compute() {
+  return L.report(birthInstant(), nowDate(), { observer: observer(S.lat, S.lon), birthObserver: observer(S.birthLat, S.birthLon) });
+}
+
+// ---------- views ----------
+function viewMoon(r) {
+  const n = r.now, p = place(n), t = n.time;
+  const sky = r.sky ? `
+      <div class="row" data-def="alt-az"><span class="l">Altitude / azimuth</span><span class="r num">${fx(r.sky.altitude, 1)}° / ${fx(r.sky.azimuth, 0)}°  ${r.sky.altitude > 0 ? '<span class="chip">up</span>' : ''}</span></div>
+      <div class="row" data-def="moonrise"><span class="l">Next moonrise</span><span class="r">${r.sky.nextRise ? fmtWhen(r.sky.nextRise) : '—'}</span></div>
+      <div class="row" data-def="moonrise"><span class="l">Next moonset</span><span class="r">${r.sky.nextSet ? fmtWhen(r.sky.nextSet) : '—'}</span></div>`
+    : `<div class="hint">Enter your location under Birth → Current location for moonrise/set and altitude.</div>`;
+  return `
+    <div class="hero">
+      ${moonSVG(n.phase, 210, { frac: n.fraction, crow: true })}
+      <h1>${D('phase', L.phaseName(n.phase))}</h1>
+      <div class="sub num">${D('illumination', `${fx(n.fraction * 100, 1)}% lit`)} · ${D('lunar-day', `day ${Math.floor(r.moonAgeDays) + 1}`)} of ${D('lunation', `lunation ${r.lunation}`)} · ${D(frameKey(), `${p.name} ${p.deg}`)}</div>
+    </div>
+
+    <div class="card">
+      <h3>Your lunar age</h3>
+      <div class="big num" data-def="lunar-age" style="cursor:pointer">${r.lunarAge.years}<small style="font-size:14px;color:var(--muted)"> lunar yrs</small> · ${r.lunarAge.moon}<small style="font-size:14px;color:var(--muted)"> moon</small> · ${r.lunarAge.day}<small style="font-size:14px;color:var(--muted)"> day</small></div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="metric" data-def="synodic"><div class="k">Synodic months</div><div class="v num">${fx(r.counts.synodic, 4)}</div></div>
+        <div class="metric" data-def="sidereal"><div class="k">Sidereal months</div><div class="v num">${fx(r.counts.sidereal, 4)}</div></div>
+        <div class="metric" data-def="days-lived"><div class="k">Days lived</div><div class="v num">${fx(r.elapsedDays, 2)}</div></div>
+        <div class="metric" data-def="solar-years"><div class="k">Solar years</div><div class="v num">${fx(r.solarYears, 3)}</div></div>
+      </div>
+      <div class="row" style="margin-top:8px" data-def="lunar-birthday"><span class="l"><span class="gold">◆</span> Next lunar birthday</span><span class="r">in ${until(r.nextPhaseReturn, t)}<br>${fmtWhen(r.nextPhaseReturn)}</span></div>
+      <div class="row" data-def="moon-return"><span class="l"><span class="gold">✦</span> Next moon return</span><span class="r">in ${until(r.nextSiderealReturn, t)}<br>${fmtWhen(r.nextSiderealReturn)}</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Moon now</h3>
+      <div class="grid2">
+        <div class="metric" data-def="distance"><div class="k">Distance</div><div class="v num">${fx(n.distanceKm, 0)} <small>km</small></div></div>
+        <div class="metric" data-def="apparent-size"><div class="k">Apparent size</div><div class="v num">${fx(n.diameterDeg * 60, 2)}′</div></div>
+        <div class="metric" data-def="${frameKey()}"><div class="k">${frameLabel()}</div><div class="v">${p.name} <small>${p.deg}</small></div></div>
+        <div class="metric" data-def="ecliptic-lat"><div class="k">Ecliptic lat</div><div class="v num">${fx(n.tropLat, 2)}°</div></div>
+        <div class="metric" data-def="ra-dec"><div class="k">RA / Dec (J2000)</div><div class="v num">${fx(n.ra, 2)}h <small>/</small> ${fx(n.dec, 1)}°</div></div>
+        <div class="metric" data-def="libration"><div class="k">Libration lon / lat</div><div class="v num">${fx(n.libLon, 1)}° <small>/</small> ${fx(n.libLat, 1)}°</div></div>
+        <div class="metric" data-def="phase-angle"><div class="k">Phase angle</div><div class="v num">${fx(n.phase, 1)}°</div></div>
+        <div class="metric" data-def="magnitude"><div class="k">Magnitude</div><div class="v num">${fx(n.magnitude, 2)}</div></div>
+      </div>
+    </div>
+
+    <div class="card"><h3>Your sky</h3>${sky}</div>
+
+    <div class="card">
+      <h3>Coming up</h3>
+      ${r.quarters.map(q => `<div class="row" data-def="quarters"><span class="l">${moonSVG(QPHASE[q.quarter], 20, { detail: false })} ${QNAMES[q.quarter]}</span><span class="r">${fmtWhen(q.time)}<br>in ${until(q.time, t)}</span></div>`).join('')}
+      <div class="row" data-def="apsis"><span class="l">${r.nextApsis.kind === 0 ? 'Perigee' : 'Apogee'} <small class="hint num">${fx(r.nextApsis.dist_km, 0)} km</small></span><span class="r">${fmtWhen(r.nextApsis.time)}</span></div>
+      <div class="row" data-def="node"><span class="l">${r.nextNode.kind === 1 ? 'Ascending' : 'Descending'} node</span><span class="r">${fmtWhen(r.nextNode.time)}</span></div>
+    </div>`;
+}
+
+function polar(rad, deg) { const a = deg * Math.PI / 180; return [rad * Math.sin(a), -rad * Math.cos(a)]; }
+function sector(r1, r2, a1, a2) {
+  const large = (a2 - a1) > 180 ? 1 : 0;
+  const [x1, y1] = polar(r2, a1), [x2, y2] = polar(r2, a2), [x3, y3] = polar(r1, a2), [x4, y4] = polar(r1, a1);
+  return `M${x1.toFixed(2)},${y1.toFixed(2)}A${r2},${r2} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)}L${x3.toFixed(2)},${y3.toFixed(2)}A${r1},${r1} 0 ${large} 0 ${x4.toFixed(2)},${y4.toFixed(2)}Z`;
+}
+
+// Segments of the ecliptic in the current frame: IAU constellations or 12 signs.
+function frameSegments(t) {
+  if (S.frame === 'iau') return L.eclipticConstellations().map(b => ({ a1: b.start, a2: b.end, label: b.symbol, name: b.name }));
+  return L.SIGNS.map((s, i) => ({ a1: i * 30, a2: i * 30 + 30, label: L.SIGN_GLYPHS[i], name: s }));
+}
+const lonIn = st => S.frame === 'iau' ? st.star : st[S.frame];
+
+function dial(r) {
+  const n = r.now, b = r.birth, t = n.time;
+  let s = `<svg viewBox="-185 -185 370 370" width="100%" style="display:block">`;
+  // synodic ring: 30 lunar-day segments shaded by illumination
+  s += '<g data-def="synodic-ring" data-val="">';
+  for (let i = 0; i < 30; i++) {
+    const a1 = i * 12, a2 = a1 + 12, mid = a1 + 6, lit = (1 - Math.cos(mid * Math.PI / 180)) / 2;
+    const c = Math.round(28 + lit * 120);
+    s += `<path d="${sector(130, 152, a1 + .4, a2 - .4)}" fill="rgb(${c},${Math.round(c * .86)},${Math.round(c * 1.08)})"/>`;
+  }
+  for (let q = 0; q < 8; q++) {
+    const [x, y] = polar(168, q * 45);
+    s += `<g transform="translate(${x - 9},${y - 9})">${moonSVG(q * 45, 18, { detail: false })}</g>`;
+  }
+  s += '</g><g data-def="frame-ring" data-val="">';
+  // frame ring
+  frameSegments(t).forEach((seg, i) => {
+    s += `<path d="${sector(90, 116, seg.a1, seg.a2)}" fill="${i % 2 ? '#1f1d26' : '#2a2633'}"/>`;
+    const span = seg.a2 - seg.a1;
+    if (span > 9) { const [x, y] = polar(103, (seg.a1 + seg.a2) / 2); s += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="${S.frame === 'iau' ? 9 : 12}" fill="#a49cb0">${seg.label}</text>`; }
+  });
+  s += '</g>';
+  // markers
+  const mark = (rad, deg, fill, r0 = 6, stroke = '#000') => { const [x, y] = polar(rad, deg); return `<circle cx="${x}" cy="${y}" r="${r0}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`; };
+  const tick = (r1, r2, deg, col) => { const [x1, y1] = polar(r1, deg), [x2, y2] = polar(r2, deg); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2"/>`; };
+  s += tick(126, 156, b.phase, '#D4AF37') + mark(141, b.phase, '#D4AF37', 5);
+  s += tick(126, 156, n.phase, '#fff') + mark(141, n.phase, '#9B59B6', 7, '#fff');
+  s += mark(123, lonIn(r.sun), '#F39C12', 5);
+  s += mark(123, lonIn(b), '#D4AF37', 5);
+  s += mark(123, lonIn(n), '#E9E4D8', 6, '#9B59B6');
+  // centre
+  s += `<g data-def="synodic" data-val="${fx(r.counts.synodic, 4)}"><text y="-26" text-anchor="middle" font-size="10" fill="#8d8794" letter-spacing="1.5">SYNODIC</text>
+        <text y="-4" text-anchor="middle" font-size="24" fill="#fff" font-weight="600">${fx(r.counts.synodic, 3)}</text>
+        </g><g data-def="sidereal" data-val="${fx(r.counts.sidereal, 4)}"><text y="22" text-anchor="middle" font-size="10" fill="#8d8794" letter-spacing="1.5">SIDEREAL</text>
+        <text y="42" text-anchor="middle" font-size="18" fill="#E9E4D8">${fx(r.counts.sidereal, 3)}</text></g>`;
+  return s + '</svg>';
+}
+
+function viewCycles(r) {
+  const c = r.counts, t = r.now.time;
+  const pct = x => (x % 1) * 100;
+  return `
+    <div class="card" style="padding:8px">${dial(r)}
+      <div class="legend" style="padding:0 6px 6px">
+        <span class="def" data-def="synodic-ring"><b style="color:#9B59B6">●</b> phase now</span><span class="def" data-def="lunar-birthday"><b class="gold">●</b> birth phase / birth moon</span>
+        <span class="def" data-def="frame-ring"><b style="color:#E9E4D8">●</b> moon position</span><span class="def" data-def="ecliptic"><b style="color:#F39C12">●</b> sun</span>
+      </div>
+      <div class="hint" style="padding:0 6px 6px">${D('synodic-ring', 'Outer ring')}: synodic month (phase, new moon at top). ${D('frame-ring', 'Inner ring')}: ${frameLabel().toLowerCase()} along the ${D('ecliptic', 'ecliptic')}.</div>
+    </div>
+
+    <div class="card">
+      <h3>Current cycles since birth</h3>
+      <div class="row" style="border:0;padding-bottom:0" data-def="synodic"><span class="l">Synodic · lunation ${Math.floor(c.synodic) + 1}</span><span class="r num">${fx(pct(c.synodic), 1)}%</span></div>
+      <div class="bar"><div style="width:${pct(c.synodic)}%"></div></div>
+      <div class="row" style="border:0;padding-bottom:0" data-def="sidereal"><span class="l">Sidereal · orbit ${Math.floor(c.sidereal) + 1}</span><span class="r num">${fx(pct(c.sidereal), 1)}%</span></div>
+      <div class="bar"><div style="width:${pct(c.sidereal)}%"></div></div>
+      <div class="row" style="border:0;padding-bottom:0" data-def="lunar-year"><span class="l">Lunar year ${Math.floor(c.lunarYears) + 1} · moon ${r.lunarAge.moon} of 12</span><span class="r num">${fx(pct(c.lunarYears), 1)}%</span></div>
+      <div class="bar g"><div style="width:${pct(c.lunarYears)}%"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Month types</h3>
+      <table class="t">
+        <tr><td data-def="synodic" data-val="">Synodic <span class="hint">phase → phase</span></td><td class="num">${fx(c.synodic, 4)}</td><td class="num">${fx(L.SYNODIC, 3)} d</td></tr>
+        <tr><td data-def="sidereal" data-val="">Sidereal <span class="hint">star → star</span></td><td class="num">${fx(c.sidereal, 4)}</td><td class="num">${fx(L.SIDEREAL, 3)} d</td></tr>
+        <tr><td data-def="tropical-month" data-val="">Tropical <span class="hint">equinox frame</span></td><td class="num">${fx(c.tropical, 4)}</td><td class="num">${fx(L.TROPICAL, 3)} d</td></tr>
+        <tr><td data-def="anomalistic" data-val="">Anomalistic <span class="hint">perigee, mean</span></td><td class="num">≈${fx(c.anomalistic, 2)}</td><td class="num">${fx(L.ANOMALISTIC, 3)} d</td></tr>
+        <tr><td data-def="draconic" data-val="">Draconic <span class="hint">node, mean</span></td><td class="num">≈${fx(c.draconic, 2)}</td><td class="num">${fx(L.DRACONIC, 3)} d</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Returns</h3>
+      <div class="row" data-def="lunar-birthday"><span class="l"><span class="gold">◆</span> Lunar birthday (synodic ${Math.floor(c.synodic) + 1})</span><span class="r">${fmtWhen(r.nextPhaseReturn)}<br>in ${until(r.nextPhaseReturn, t)}</span></div>
+      <div class="row" data-def="moon-return"><span class="l"><span class="gold">✦</span> Moon return (sidereal ${Math.floor(c.sidereal) + 1})</span><span class="r">${fmtWhen(r.nextSiderealReturn)}<br>in ${until(r.nextSiderealReturn, t)}</span></div>
+      <div class="row" data-def="tropical-return"><span class="l"><span class="gold">✧</span> Tropical return</span><span class="r">${fmtWhen(r.nextTropicalReturn)}<br>in ${until(r.nextTropicalReturn, t)}</span></div>
+      <div class="row" data-def="lunar-year"><span class="l"><span class="gold">❂</span> Lunar year ${Math.floor(c.lunarYears) + 1}</span><span class="r">${fmtWhen(r.nextLunarYear)}<br>in ${until(r.nextLunarYear, t)}</span></div>
+    </div>`;
+}
+
+// ---------- calendar ----------
+const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+function monthEvents(y, m) {
+  const start = new Date(y, m, 1), end = new Date(y, m + 1, 1), ev = [];
+  const b = L.moonState(birthInstant());
+  for (let q = A.SearchMoonQuarter(start); q.time.date < end; q = A.NextMoonQuarter(q)) ev.push({ t: q.time, kind: 'q', q: q.quarter, label: QNAMES[q.quarter] });
+  for (let p = A.SearchMoonPhase(b.phase, start, 31); p && p.date < end; p = A.SearchMoonPhase(b.phase, p.AddDays(1), 31)) {
+    const k = Math.round(L.cycleCount(p.ut - b.time.ut, A.MoonPhase(p) - b.phase, L.SYNODIC));
+    if (k > 0) ev.push({ t: p, kind: k % 12 === 0 ? 'lyear' : 'phase', label: k % 12 === 0 ? `Lunar year ${k / 12 + 1} begins` : `Lunar birthday · synodic ${k}` });
+  }
+  for (let s = L.nextLonReturn('star', b.star, A.MakeTime(start), L.SIDEREAL); s && s.date < end; s = L.nextLonReturn('star', b.star, s.AddDays(0.5), L.SIDEREAL))
+    if (s.ut > b.time.ut) ev.push({ t: s, kind: 'sid', label: 'Moon return (sidereal)' });
+  for (let s = L.nextLonReturn('tropical', b.tropical, A.MakeTime(start), L.TROPICAL); s && s.date < end; s = L.nextLonReturn('tropical', b.tropical, s.AddDays(0.5), L.TROPICAL))
+    if (s.ut > b.time.ut) ev.push({ t: s, kind: 'trop', label: 'Moon return (tropical)' });
+  for (let a = A.SearchLunarApsis(start); a.time.date < end; a = A.NextLunarApsis(a)) ev.push({ t: a.time, kind: 'aps', label: `${a.kind === 0 ? 'Perigee' : 'Apogee'} · ${fx(a.dist_km, 0)} km` });
+  for (let nd = A.SearchMoonNode(start); nd.time.date < end; nd = A.NextMoonNode(nd)) ev.push({ t: nd.time, kind: 'node', label: `${nd.kind === 1 ? 'Ascending' : 'Descending'} node` });
+  return ev.sort((a, b) => a.t.ut - b.t.ut);
+}
+const MARK = { phase: '◆', lyear: '❂', sid: '✦', trop: '✧' };
+
+function viewCalendar() {
+  const ref = nowDate();
+  if (!calCursor) calCursor = new Date(ref.getFullYear(), ref.getMonth(), 1);
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  const events = monthEvents(y, m), byDay = {};
+  events.forEach(e => (byDay[dayKey(e.t.date)] ||= []).push(e));
+  const bi = birthInstant();
+  const first = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  let cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i, 12);
+    const ph = A.MoonPhase(d), lastNew = A.SearchMoonPhase(0, d, -31);
+    const ev = byDay[dayKey(d)] || [];
+    const marks = ev.filter(e => MARK[e.kind]).map(e => MARK[e.kind]).join('');
+    const isBirthday = d.getMonth() === bi.getMonth() && d.getDate() === bi.getDate();
+    const cls = ['d', d.getMonth() !== m && 'other', dayKey(d) === dayKey(ref) && 'today', calSel && dayKey(d) === dayKey(calSel) && 'sel', ev.some(e => e.kind === 'q') && 'qtr'].filter(Boolean).join(' ');
+    cells += `<div class="${cls}" data-day="${d.getTime()}">
+      <div class="marks">${marks}${isBirthday ? '☉' : ''}</div>
+      <div class="n">${d.getDate()}</div>${moonSVG(ph, 26, { detail: false })}
+      <div class="ld">${Math.floor(d.getTime() / 864e5 - lastNew.date.getTime() / 864e5) + 1}</div></div>`;
+  }
+  const sel = calSel || ref;
+  const selNoon = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate(), 12), st = L.moonState(selNoon), p = place(st);
+  const obs = observer(S.lat, S.lon);
+  let selRows = `<div class="row" data-def="phase"><span class="l">${moonSVG(st.phase, 22, { detail: false })} ${L.phaseName(st.phase)}</span><span class="r num">${fx(st.fraction * 100, 0)}% lit at noon</span></div>
+    <div class="row" data-def="${frameKey()}"><span class="l">${frameLabel()}</span><span class="r">${p.name} ${p.deg}</span></div>`;
+  if (obs) {
+    const dayStart = A.MakeTime(new Date(sel.getFullYear(), sel.getMonth(), sel.getDate()));
+    const rise = A.SearchRiseSet(A.Body.Moon, obs, 1, dayStart, 1), set = A.SearchRiseSet(A.Body.Moon, obs, -1, dayStart, 1);
+    selRows += `<div class="row" data-def="moonrise"><span class="l">Moonrise / moonset</span><span class="r">${rise ? fmtTime(rise) : '—'} / ${set ? fmtTime(set) : '—'}</span></div>`;
+  }
+  (byDay[dayKey(selNoon)] || []).forEach(e => selRows += `<div class="row" data-def="${EVENT_KEY[e.kind]}"><span class="l">${MARK[e.kind] ? `<span class="gold">${MARK[e.kind]}</span>` : e.kind === 'q' ? moonSVG(QPHASE[e.q], 16, { detail: false }) : '·'} ${e.label}</span><span class="r">${fmtTime(e.t)}</span></div>`);
+
+  return `
+    <div class="cal-head"><button class="btn" id="calPrev">‹</button><h2>${calCursor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><button class="btn" id="calNext">›</button></div>
+    <div class="cal" id="cal">${cells}</div>
+    <div class="legend"><span>number under moon = ${D('lunar-day', 'lunar day')}</span><span class="gold def" data-def="lunar-birthday">◆ lunar birthday</span><span class="gold def" data-def="moon-return">✦ sidereal return</span><span class="gold def" data-def="tropical-return">✧ tropical return</span><span class="gold def" data-def="lunar-year">❂ lunar year</span><span class="gold def" data-def="solar-years">☉ solar birthday</span><span class="def" data-def="quarters" style="color:var(--primary)">purple date = principal phase</span></div>
+    <div class="card"><h3>${fmtDay(selNoon)}</h3>${selRows}</div>
+    <div class="card"><h3>All events this month</h3>${events.map(e => `<div class="row" data-def="${EVENT_KEY[e.kind]}"><span class="l">${e.label}</span><span class="r">${fmtWhen(e.t)}</span></div>`).join('')}</div>`;
+}
+
+// ---------- sky ----------
+function viewSky(r) {
+  const t = r.now.time, bodies = L.skyBodies(t.date);
+  const PX = 3, W = 360 * PX, H = S.frame === 'iau' ? 128 : 144, mid = 58;
+  // offset to place J2000 constellation boundaries in the selected frame
+  const prec = (t.tt / 365.25) * 50.29 / 3600;
+  const off = S.frame === 'iau' ? 0 : S.frame === 'tropical' ? prec : prec - r.ayanamsa;
+  const X = lon => L.mod(lon, 360) * PX;
+  let s = `<svg width="${W}" height="${H}" style="display:block">`;
+  const band = (y, h, segs, fillA, fillB, labelCol) => segs.forEach((g, i) => {
+    for (const shift of [0, -360, 360]) {
+      const x1 = (g.a1 + shift) * PX, x2 = (g.a2 + shift) * PX;
+      if (x2 < 0 || x1 > W) continue;
+      s += `<rect x="${x1}" y="${y}" width="${x2 - x1}" height="${h}" fill="${i % 2 ? fillA : fillB}"/>`;
+      if (x2 - x1 > 30) s += `<text x="${(x1 + x2) / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="11" fill="${labelCol}">${g.name}</text>`;
+    }
+  });
+  const iau = L.eclipticConstellations().map(b => ({ a1: b.start + off, a2: b.end + off, name: b.name }));
+  if (S.frame === 'iau') band(98, 26, iau, '#1f1d26', '#2a2633', '#b8afc6');
+  else {
+    band(98, 22, L.SIGNS.map((n, i) => ({ a1: i * 30, a2: i * 30 + 30, name: `${L.SIGN_GLYPHS[i]} ${n}` })), '#2a1f33', '#35263f', '#d6c4e4');
+    band(122, 18, iau, '#1a1a1f', '#222228', '#7e788a');
+  }
+  s += `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="#333" stroke-dasharray="3 4"/>`;
+  for (let d = 0; d < 360; d += 30) s += `<text x="${d * PX + 2}" y="12" font-size="9" fill="#666">${d}°</text><line x1="${d * PX}" x2="${d * PX}" y1="16" y2="96" stroke="#222"/>`;
+  const nb = r.birth;
+  s += `<g transform="translate(${X(lonIn(nb))},${mid - nb.tropLat * 3})"><circle r="7" fill="none" stroke="#D4AF37" stroke-width="1.5"/><text y="-11" text-anchor="middle" font-size="9" fill="#D4AF37">birth ☾</text></g>`;
+  bodies.forEach((bd, i) => {
+    const col = bd.name === 'Sun' ? '#F39C12' : bd.name === 'Moon' ? '#E9E4D8' : '#b79cd0';
+    s += `<g transform="translate(${X(lonIn(bd))},${mid - bd.tropLat * 3})"><text text-anchor="middle" y="5" font-size="${bd.name === 'Sun' || bd.name === 'Moon' ? 17 : 13}" fill="${col}">${bd.glyph}</text><text text-anchor="middle" y="${bd.name === 'Moon' ? 22 : i % 2 ? 24 : -11}" font-size="8" fill="#777">${bd.name}</text></g>`;
+  });
+  s += '</svg>';
+  return `
+    <div class="card">
+      <h3>${D('ecliptic', 'Ecliptic')} · ${D(frameKey(), frameLabel())}</h3>
+      <div class="strip" id="strip">${s}</div>
+      <div class="hint" style="margin-top:6px">${S.frame === 'iau' ? `Real ${D('iau', 'IAU constellation')} boundaries along the ecliptic (13, incl. ${D('ophiuchus', 'Ophiuchus')}).` : `Upper band: 30° signs. Lower band: the actual constellations behind them. The offset is ${D('precession', 'precession')}` + (S.frame === 'sidereal' ? ` net of the Lahiri ${D('ayanamsa', 'ayanamsa')}.` : '.')}</div>
+    </div>
+    <div class="card">
+      <h3>Positions</h3>
+      <table class="t"><tr class="hint"><td></td><td data-def="${S.frame === 'iau' ? 'ecliptic' : frameKey()}" data-val="">${S.frame === 'iau' ? 'Ecliptic longitude' : 'Sign'}</td><td data-def="iau" data-val="">Constellation</td></tr>${bodies.map(bd => { const p = place(bd); return `<tr><td>${bd.glyph} ${bd.name}</td><td>${S.frame === 'iau' ? `λ <span class="num">${p.deg}</span>` : `${p.name} <span class="num">${p.deg}</span>`}</td><td class="num">${bd.constellation}</td></tr>`; }).join('')}
+      <tr><td class="gold">☾ Birth moon</td><td>${S.frame === 'iau' ? 'λ' : place(nb).name} <span class="num">${place(nb).deg}</span></td><td class="num">${nb.constellation}</td></tr></table>
+      <div class="hint" style="margin-top:8px">Right column: actual IAU constellation the body sits in (accounts for ${D('ecliptic-lat', 'ecliptic latitude')}). ${D('ayanamsa', 'Ayanamsa')} now ${fmtDeg(r.ayanamsa)}.</div>
+    </div>
+    <div class="card">
+      <h3>Corvus watch</h3>
+      ${(() => { const c = corvusNext(t); return `<div class="row" data-def="corvus"><span class="l">Next Moon in Corvus, the Crow</span><span class="r">${c ? `${fmtDay(c.date)}<br>in ${until(c, t)}` : 'not in the next 5 years'}</span></div>`; })()}
+    </div>
+    <div class="card"><h3>Phase 2 preview</h3><div class="hint">Full star map: bundled bright-star catalog plus constellation lines, alt/az dome for your location, moon path across the night. Everything still offline.</div></div>`;
+}
+
+// ---------- birth / settings ----------
+function viewBirth(r) {
+  const b = r.birth, bs = r.birthSky;
+  const all = ['iau', 'sidereal', 'tropical'].map(f => { const p = place(b, f); return `<div class="row" data-def="${FRAME_KEY[f]}"><span class="l">${({ iau: 'IAU', sidereal: 'Sidereal', tropical: 'Tropical' })[f]}</span><span class="r">${p.name} ${p.deg}</span></div>`; }).join('');
+  return `
+    <div class="card">
+      <h3>Birth moment</h3>
+      <div class="f3">
+        <label class="f">Date<input type="date" id="bDate" value="${S.birthDate}"></label>
+        <label class="f">Time<input type="time" id="bTime" value="${S.birthTime}"></label>
+        <label class="f">${D('utc-offset', 'UTC offset')}<input id="bTz" value="${S.birthTz}" placeholder="-05:00"></label>
+      </div>
+      <div class="f2">
+        <label class="f">${D('birth-coords', 'Birth latitude')}<input id="bLat" value="${S.birthLat}" placeholder="optional, e.g. 40.71"></label>
+        <label class="f">Birth longitude<input id="bLon" value="${S.birthLon}" placeholder="e.g. -74.01"></label>
+      </div>
+      <div class="hint" style="margin-top:8px">UTC offset must be the one in effect at birth (include DST). Instant: ${birthInstant().toISOString().replace('T', ' ').slice(0, 16)} UTC</div>
+    </div>
+    <div class="card">
+      <h3>${D('alt-az', 'Current location')} <span class="hint" style="text-transform:none;letter-spacing:0">(manual, never transmitted)</span></h3>
+      <div class="f2">
+        <label class="f">Latitude<input id="cLat" value="${S.lat}" placeholder="e.g. 40.71"></label>
+        <label class="f">Longitude<input id="cLon" value="${S.lon}" placeholder="e.g. -74.01"></label>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" id="saveBtn">Save</button><button class="btn" id="resetBtn">Reset</button></div>
+    </div>
+    <div class="card">
+      <h3>Moon at your birth</h3>
+      <div style="display:flex;gap:14px;align-items:center">${moonSVG(b.phase, 84, { frac: b.fraction })}
+        <div><div style="font-size:17px;color:#fff">${D('phase', L.phaseName(b.phase))}</div><div class="hint num">${D('illumination', `${fx(b.fraction * 100, 1)}% lit`)} · ${D('phase-angle', `phase ${fx(b.phase, 1)}°`)}<br>${D('distance', `${fx(b.distanceKm, 0)} km away`)}</div></div></div>
+      ${all}
+      ${bs ? `<div class="row" data-def="alt-az"><span class="l">Above your birthplace</span><span class="r num">${bs.altitude > 0 ? 'up' : 'below horizon'} · alt ${fx(bs.altitude, 1)}°, az ${fx(bs.azimuth, 0)}°</span></div>` : '<div class="hint" style="margin-top:6px">Add birth coordinates to see whether the Moon was up when you were born.</div>'}
+    </div>
+    <div class="card"><h3>Offline</h3><div class="hint">Counts and positions are ${D('geocentric', 'geocentric')}, computed on-device (Astronomy Engine, VSOP87 / lunar theory, accurate to ~1 arcminute). No network permission required.</div></div>`;
+}
+
+// ---------- Corvus watch (cached hourly scan) ----------
+let _corvus = null;
+function corvusNext(t) {
+  if (_corvus && _corvus.from <= t.ut && (_corvus.hit ? _corvus.hit.ut > t.ut : t.ut - _corvus.from < 1)) return _corvus.hit;
+  _corvus = { from: t.ut, hit: L.nextInConstellation('Crv', t, 5 * 365.25) };
+  return _corvus.hit;
+}
+
+// ---------- tap-to-learn sheet ----------
+let sheetHist = [];
+function showSheet(html) { $('#sheetPanel').innerHTML = html; $('#sheetPanel').scrollTop = 0; $('#sheet').classList.add('open'); }
+const sheetTop = () => `<div class="grab"></div><div class="top">${sheetHist.length > 1 ? '<button id="defBack">‹ Back</button>' : '<span></span>'}<button id="defClose">Close</button></div>`;
+function openDef(key, val) {
+  const g = GLOSSARY[key]; if (!g) return;
+  sheetHist.push({ key, val });
+  showSheet(`${sheetTop()}<h2>${g.title}</h2>${val ? `<div class="val num">${val}</div>` : ''}
+    <div class="short">${g.short}</div>${g.body.map(x => `<p>${x}</p>`).join('')}
+    ${g.formula ? `<div class="formula">${g.formula}</div>` : ''}
+    ${g.related && g.related.length ? `<div class="hint" style="margin-top:14px">Related</div><div class="chips">${g.related.filter(k => GLOSSARY[k]).map(k => `<button data-rel="${k}">${GLOSSARY[k].title}</button>`).join('')}</div>` : ''}`);
+}
+function openIndex() {
+  sheetHist = [{ key: null }];
+  const keys = Object.keys(GLOSSARY).sort((a, b) => GLOSSARY[a].title.localeCompare(GLOSSARY[b].title));
+  showSheet(`${sheetTop()}<h2>Learn</h2><div class="short">Every term used in the app. Tap one to read more.</div>
+    <div class="chips"><button id="aboutName" style="border-color:var(--primary)">About the name Munin</button>${keys.map(k => `<button data-rel="${k}">${GLOSSARY[k].title}</button>`).join('')}</div>`);
+}
+function openWelcome() {
+  sheetHist = [{ key: null, welcome: true }];
+  showSheet(`<div class="grab"></div><div class="welcome">
+    <h2>MUNIN</h2>
+    <div class="say">“MOO-nin” <small>· Old Norse <i>Muninn</i>, “memory”</small></div>
+    <div class="lore">
+      <p>Every dawn, the god Odin sends two ravens out over the world: <b>Huginn</b> (“HOO-gin”), Thought, and <b>Muninn</b>, Memory. They fly all day and return at evening to perch on his shoulders and whisper everything they have seen.</p>
+      <blockquote>O’er Mithgarth Hugin and Munin both<br>Each day set forth to fly;<br>For Hugin I fear lest he come not home,<br>But for Munin my care is more.<cite>Odin, in <i>Grímnismál</i> 20, Poetic Edda (tr. Bellows, 1923)</cite></blockquote>
+      <p>Odin feared most of all for Memory. This Munin keeps yours by the oldest clock there is: every moon since the moment you were born, measured from the sky itself and computed on your device, offline.</p>
+    </div>
+    <div class="tip"><b>Learn as you go:</b> tap any <span class="def">dotted-underlined</span> word or number to see what it means. The <b>?</b> button lists every term, and tapping the Munin logo brings this story back.</div>
+    <button class="btn primary" id="welcomeOk">Got it</button>
+  </div>`);
+}
+function closeSheet() { $('#sheet').classList.remove('open'); sheetHist = []; }
+$('#sheet').onclick = e => {
+  if (e.target.id === 'welcomeOk') { S.welcomeSeen = true; save(); return closeSheet(); }
+  if (e.target.classList.contains('scrim') || e.target.id === 'defClose') return closeSheet();
+  if (e.target.closest('#aboutName')) return openWelcome();
+  if (e.target.id === 'defBack') { sheetHist.pop(); const prev = sheetHist.pop(); return prev.key ? openDef(prev.key, prev.val) : openIndex(); }
+  const rel = e.target.closest('[data-rel]'); if (rel) openDef(rel.dataset.rel);
+};
+$('#infoBtn').onclick = openIndex;
+$('#brand').onclick = openWelcome;
+document.querySelector('.screen').addEventListener('click', e => {
+  const el = e.target.closest('[data-def]');
+  if (!el || el.closest('#sheet') || e.target.closest('input')) return;
+  const inner = el.querySelector('.v, .r');
+  const val = el.dataset.val !== undefined ? el.dataset.val : inner ? inner.innerText.replace(/\s+/g, ' ').trim() : el.innerText.trim();
+  openDef(el.dataset.def, val);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+// ---------- render loop ----------
+function render() {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  document.querySelectorAll('#frameSeg button').forEach(b => b.classList.toggle('on', b.dataset.f === S.frame));
+  $('#scrub').style.display = tab === 'birth' ? 'none' : 'flex';
+  $('#when').textContent = shiftMs ? fmtWhen(nowDate()) : 'live';
+  const scroll = $('#view').scrollTop;
+  let r;
+  try { r = compute(); } catch (e) { $('#view').innerHTML = `<div class="card">Invalid birth data: ${e.message}</div>`; return; }
+  $('#view').innerHTML = ({ moon: viewMoon, cycles: viewCycles, calendar: viewCalendar, sky: viewSky, birth: viewBirth })[tab](r);
+  $('#view').scrollTop = scroll;
+  bindView(r);
+}
+
+function bindView(r) {
+  if (tab === 'calendar') {
+    $('#calPrev').onclick = () => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1); render(); };
+    $('#calNext').onclick = () => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1); render(); };
+    $('#cal').onclick = e => { const d = e.target.closest('[data-day]'); if (d) { calSel = new Date(+d.dataset.day); render(); } };
+  }
+  if (tab === 'sky') { const st = $('#strip'); st.scrollLeft = Math.max(0, L.mod(lonIn(r.now), 360) * 3 - 160); }
+  if (tab === 'birth') {
+    $('#saveBtn').onclick = () => {
+      Object.assign(S, { birthDate: $('#bDate').value, birthTime: $('#bTime').value, birthTz: $('#bTz').value, birthLat: $('#bLat').value, birthLon: $('#bLon').value, lat: $('#cLat').value, lon: $('#cLon').value });
+      save(); render();
+    };
+    $('#resetBtn').onclick = () => { localStorage.removeItem('munin'); Object.assign(S, DEFAULTS); render(); };
+  }
+}
+
+$('#nav').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; $('#view').scrollTop = 0; render(); } };
+$('#frameSeg').onclick = e => { const b = e.target.closest('button'); if (b) { S.frame = b.dataset.f; save(); render(); } };
+$('#shift').oninput = e => { shiftMs = +e.target.value * 3600e3; calCursor = null; render(); };
+$('#nowBtn').onclick = () => { shiftMs = 0; $('#shift').value = 0; calCursor = null; calSel = null; render(); };
+setInterval(() => { if (tab === 'moon' && !document.activeElement.matches('input')) render(); }, 60000);
+render();
+const hDef = location.hash.slice(1).split('/')[2];
+if (hDef === 'welcome' || (!hDef && !S.welcomeSeen)) openWelcome();
+else if (hDef) openDef(hDef, '');
+</script>
+</body>
+</html>

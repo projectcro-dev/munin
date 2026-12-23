@@ -1,0 +1,22 @@
+<p>Munin measures time by the Moon.</p>
+
+<p>Enter your birth date and time, and Munin counts how many synodic and sidereal months you have lived, your age in lunar years of twelve moons, and when your next lunar birthday arrives: the moment the Moon returns to the phase it held when you were born.</p>
+
+<p><b>What it shows</b></p>
+<ul>
+<li>Moon: phase, percent illuminated, and lunar day. Moonrise and moonset if you type in a location.</li>
+<li>Cycles: synodic, sidereal, tropical, anomalistic and draconic month counts since your birth.</li>
+<li>Calendar: a month grid with quarters, lunar birthdays, perigee and apogee, and node crossings.</li>
+<li>Sky: the Sun, the Moon and five planets on an ecliptic strip, in three frames you can switch between: IAU constellations (the real sky), the sidereal zodiac (Lahiri), and the tropical zodiac.</li>
+<li>A compact glance view for small cover screens.</li>
+</ul>
+
+<p><b>What it never does</b></p>
+<p>Munin asks for no permissions at all, not even internet access. It never reads your location; you type coordinates in by hand if you want rise and set times. There are no accounts and no analytics. Your birth data stays on your device.</p>
+
+<p><b>How it works</b></p>
+<p>Every calculation runs on your device with Astronomy Engine (Don Cross, MIT license). Positions are accurate to about one arcminute.</p>
+
+<p>Munin is Odin's raven of memory. Say it "MOO-nin".</p>
+
+<p>Written by an AI (Claude) with one human steward, as part of Project CRO (projectcro.dev). Apache-2.0.</p>

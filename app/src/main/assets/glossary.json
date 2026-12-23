@@ -1,0 +1,533 @@
+{
+ "phase": {
+  "title": "Moon phase",
+  "short": "The shape of the sunlit part of the Moon as seen from Earth.",
+  "body": [
+   "Half of the Moon is always lit by the Sun. The phase is how much of that lit half faces us, which depends only on the angle between the Moon and the Sun in our sky.",
+   "The cycle is split into 8 named phases of 45° each: New, Waxing Crescent, First Quarter, Waxing Gibbous, Full, Waning Gibbous, Last Quarter and Waning Crescent. \"Waxing\" means growing and \"waning\" means shrinking."
+  ],
+  "related": [
+   "phase-angle",
+   "illumination",
+   "quarters",
+   "synodic"
+  ]
+ },
+ "phase-angle": {
+  "title": "Phase angle (elongation)",
+  "short": "How far the Moon is ahead of the Sun along the ecliptic, from 0° to 360°.",
+  "body": [
+   "0° is new moon (Moon and Sun aligned), 90° is first quarter, 180° is full moon (opposite the Sun) and 270° is last quarter.",
+   "This single number drives the phase picture, the outer ring of the Cycles dial and your lunar birthdays."
+  ],
+  "formula": "phase = λ(Moon) − λ(Sun)  (mod 360°)",
+  "related": [
+   "phase",
+   "ecliptic",
+   "lunar-birthday"
+  ]
+ },
+ "illumination": {
+  "title": "Illumination",
+  "short": "The fraction of the Moon's visible disc that is lit.",
+  "body": [
+   "0% at new moon and about 100% at full moon. It is not linear in time: illumination changes fastest around the quarters and slowest near new and full moon.",
+   "A full moon is rarely exactly 100%. Unless there is an eclipse, the Moon sits slightly above or below the exact line opposite the Sun."
+  ],
+  "formula": "k = (1 − cos(phase angle)) / 2",
+  "related": [
+   "phase",
+   "phase-angle",
+   "magnitude"
+  ]
+ },
+ "lunar-day": {
+  "title": "Lunar day (moon age)",
+  "short": "Days since the most recent new moon. The day of the new moon counts as day 1.",
+  "body": [
+   "It runs to 29 or 30 before the next new moon resets it. Many traditional lunar calendars number their days this way.",
+   "In the calendar, the small number under each moon is that date's lunar day."
+  ],
+  "related": [
+   "synodic",
+   "lunation",
+   "quarters"
+  ]
+ },
+ "lunation": {
+  "title": "Lunation number",
+  "short": "A running count of new moons, like a serial number for each lunar month.",
+  "body": [
+   "This app uses Meeus numbering, where lunation 0 began at the new moon of 6 January 2000, 18:14 UTC.",
+   "The older Brown Lunation Number starts in 1923 and equals the Meeus number + 953."
+  ],
+  "related": [
+   "synodic",
+   "lunar-day"
+  ]
+ },
+ "lunar-age": {
+  "title": "Lunar age",
+  "short": "Your age measured by the Moon instead of the Sun: lunar years · moon · day.",
+  "body": [
+   "Lunar years are completed sets of 12 synodic months since your birth. The moon (1–12) is your month within the current lunar year, and the day is your day within that moon.",
+   "It is counted from the Moon's phase at your birth, not from new moon, so every one of your \"moons\" starts on your lunar birthday.",
+   "A lunar year is about 354.4 days, 11 days shorter than a solar year. That puts your lunar age about 1 year ahead for every 33 solar years."
+  ],
+  "related": [
+   "synodic",
+   "lunar-year",
+   "lunar-birthday",
+   "solar-years"
+  ]
+ },
+ "synodic": {
+  "title": "Synodic month",
+  "short": "From one phase to the same phase again, e.g. new moon to new moon: 29.53 days on average.",
+  "body": [
+   "It is longer than the Moon's orbit (27.32 days). While the Moon circles Earth, Earth moves along its orbit around the Sun, so the Moon must travel about 27° further to line up with the Sun again.",
+   "Individual months vary from about 29.27 to 29.83 days because the Moon's orbit is elliptical.",
+   "The name comes from the Greek synodos, a \"meeting\" of the Sun and Moon."
+  ],
+  "formula": "1/synodic = 1/sidereal − 1/year",
+  "related": [
+   "sidereal",
+   "lunar-birthday",
+   "lunar-year",
+   "phase-angle"
+  ]
+ },
+ "sidereal": {
+  "title": "Sidereal month",
+  "short": "The time for the Moon to return to the same spot among the distant stars: 27.32 days.",
+  "body": [
+   "This is the Moon's true orbital period. It is measured against fixed stars, so it ignores the Sun and the seasons.",
+   "\"Sidereal\" comes from the Latin sidus, \"star\". Your count of sidereal months is the number of complete orbits the Moon has made since you were born."
+  ],
+  "related": [
+   "synodic",
+   "moon-return",
+   "tropical-month",
+   "iau"
+  ]
+ },
+ "tropical-month": {
+  "title": "Tropical month",
+  "short": "Return to the same ecliptic longitude measured from the March equinox: 27.3216 days.",
+  "body": [
+   "It is about 7 seconds shorter than the sidereal month because the equinox point slowly slides backwards (precession).",
+   "The tropical zodiac and Western-astrology \"lunar returns\" use this month."
+  ],
+  "related": [
+   "sidereal",
+   "precession",
+   "tropical-zodiac",
+   "tropical-return"
+  ]
+ },
+ "anomalistic": {
+  "title": "Anomalistic month",
+  "short": "Perigee to perigee (closest approach to closest approach): 27.55 days.",
+  "body": [
+   "The Moon's elliptical orbit itself rotates, with its long axis circling once every 8.85 years, so this month is longer than the sidereal month.",
+   "It sets the rhythm of \"supermoons\". The count is shown with ≈ because it uses the mean period."
+  ],
+  "related": [
+   "apsis",
+   "distance",
+   "apparent-size"
+  ]
+ },
+ "draconic": {
+  "title": "Draconic month",
+  "short": "From one crossing of the ascending node to the next: 27.21 days.",
+  "body": [
+   "The nodes slide westward and circle the ecliptic once every 18.6 years, so the Moon meets them sooner than it completes an orbit.",
+   "Eclipses can only happen near the nodes. The name recalls the mythical dragon once said to swallow the Sun. The count is shown with ≈ because it uses the mean period."
+  ],
+  "related": [
+   "node",
+   "ecliptic-lat"
+  ]
+ },
+ "days-lived": {
+  "title": "Days lived",
+  "short": "Exact elapsed days from your birth instant to now.",
+  "body": [
+   "It is computed in Universal Time, so time zones and daylight saving cannot distort it. The decimals are fractions of a day: 0.25 is 6 hours."
+  ],
+  "related": [
+   "utc-offset",
+   "solar-years"
+  ]
+ },
+ "solar-years": {
+  "title": "Solar years",
+  "short": "Days lived divided by the tropical year (365.2422 days).",
+  "body": [
+   "This is ordinary age, given for comparison with your lunar age. Seasons repeat every tropical year."
+  ],
+  "related": [
+   "lunar-age",
+   "lunar-year"
+  ]
+ },
+ "lunar-birthday": {
+  "title": "Lunar birthday",
+  "short": "When the Moon returns to the same phase it had at your birth.",
+  "body": [
+   "It happens once every synodic month (about 29.5 days), roughly 12.4 times per solar year. On these days the Moon looks the way it did when you were born.",
+   "Every 12th lunar birthday starts a new lunar year."
+  ],
+  "related": [
+   "synodic",
+   "lunar-year",
+   "moon-return"
+  ]
+ },
+ "moon-return": {
+  "title": "Moon return (sidereal)",
+  "short": "When the Moon comes back to the same spot among the stars as at your birth.",
+  "body": [
+   "It happens every 27.32 days, about 13.4 times a year. The Moon is in the same place in the sky but usually at a different phase, because the Sun has moved on.",
+   "The rare days when both line up again (same phase and same stars) come about every 19 years, the Metonic cycle."
+  ],
+  "related": [
+   "sidereal",
+   "tropical-return",
+   "lunar-birthday"
+  ]
+ },
+ "tropical-return": {
+  "title": "Tropical return",
+  "short": "The Moon back at your birth longitude, measured from the March equinox.",
+  "body": [
+   "This is the \"lunar return\" of Western astrology. Because of precession it arrives about 1½ minutes earlier each year than the sidereal return. After 36 years the two are almost an hour apart."
+  ],
+  "related": [
+   "tropical-month",
+   "moon-return",
+   "precession"
+  ]
+ },
+ "lunar-year": {
+  "title": "Lunar year",
+  "short": "12 synodic months: 354.37 days.",
+  "body": [
+   "The Islamic calendar is purely lunar, so its months drift through the seasons and complete the circuit every ~33 years.",
+   "Lunisolar calendars such as the Hebrew and Chinese calendars add a 13th month 7 times every 19 years to stay in step with the Sun (the Metonic cycle).",
+   "Here a lunar year begins on every 12th lunar birthday."
+  ],
+  "related": [
+   "synodic",
+   "lunar-age",
+   "lunar-birthday"
+  ]
+ },
+ "distance": {
+  "title": "Distance",
+  "short": "From the centre of the Earth to the centre of the Moon.",
+  "body": [
+   "It varies from about 356,400 km at perigee to about 406,700 km at apogee. Light takes about 1.3 seconds to cross it.",
+   "The Moon is also drifting away by about 3.8 cm per year."
+  ],
+  "related": [
+   "apsis",
+   "apparent-size",
+   "anomalistic"
+  ]
+ },
+ "apparent-size": {
+  "title": "Apparent size",
+  "short": "How wide the Moon looks, in arcminutes (60′ = 1°).",
+  "body": [
+   "It ranges from about 29.4′ to 33.5′, about the size of a pea held at arm's length. A \"supermoon\" is a full moon near perigee and looks about 14% wider than one near apogee."
+  ],
+  "related": [
+   "distance",
+   "apsis"
+  ]
+ },
+ "iau": {
+  "title": "IAU constellations",
+  "short": "The real sky: the 88 official constellations with boundaries set by the International Astronomical Union in 1930.",
+  "body": [
+   "The ecliptic passes through 13 of them, including Ophiuchus, and they are very unequal in size. The Sun spends about 45 days in Virgo but only about 7 in Scorpius.",
+   "This frame tells you which star pattern the Moon is actually in front of. It also uses the Moon's north/south position, so it can show constellations such as Orion, Cetus or even Corvus."
+  ],
+  "related": [
+   "ophiuchus",
+   "sidereal-zodiac",
+   "tropical-zodiac",
+   "corvus",
+   "ecliptic"
+  ]
+ },
+ "sidereal-zodiac": {
+  "title": "Sidereal zodiac",
+  "short": "12 equal 30° signs anchored to the stars, as used in Indian (Vedic) astrology.",
+  "body": [
+   "The starting point is fixed relative to the stars by an ayanamsa. This app uses Lahiri, the Indian government standard. Sidereal signs stay roughly aligned with the constellations they are named after."
+  ],
+  "related": [
+   "ayanamsa",
+   "tropical-zodiac",
+   "iau"
+  ]
+ },
+ "tropical-zodiac": {
+  "title": "Tropical zodiac",
+  "short": "12 equal 30° signs measured from the March equinox (0° Aries), as used in Western astrology.",
+  "body": [
+   "The tropical zodiac is tied to the seasons, not the stars. Precession has shifted it about 24° from the star patterns, so tropical Aries now lies mostly in the constellation Pisces."
+  ],
+  "related": [
+   "precession",
+   "ayanamsa",
+   "sidereal-zodiac",
+   "tropical-month"
+  ]
+ },
+ "ayanamsa": {
+  "title": "Ayanamsa",
+  "short": "The angle between the tropical and sidereal zodiacs: about 24°13′ today.",
+  "body": [
+   "It grows about 50″ per year because of precession, so the two zodiacs drift 1° apart every ~72 years. Different traditions anchor it differently; this app uses Lahiri."
+  ],
+  "formula": "sidereal λ = tropical λ − ayanamsa",
+  "related": [
+   "precession",
+   "sidereal-zodiac",
+   "tropical-zodiac"
+  ]
+ },
+ "precession": {
+  "title": "Precession",
+  "short": "The slow wobble of Earth's axis, which slides the equinox along the ecliptic.",
+  "body": [
+   "Like a spinning top, Earth's axis traces a circle every ~25,800 years. The equinox point moves about 50.3″ per year (1° every ~72 years).",
+   "Precession is why the tropical and sidereal zodiacs disagree, and why the pole star changes over thousands of years."
+  ],
+  "related": [
+   "ayanamsa",
+   "tropical-zodiac",
+   "tropical-month"
+  ]
+ },
+ "ecliptic": {
+  "title": "Ecliptic",
+  "short": "The Sun's yearly path across our sky, which is the plane of Earth's orbit.",
+  "body": [
+   "The Moon and planets always stay close to it. Ecliptic longitude (λ) is the position along it, from 0° to 360°. Every zodiac and the constellation band in this app are laid out along it.",
+   "The Sky tab draws it as a strip, with each body shown at its longitude and nudged up or down by its ecliptic latitude."
+  ],
+  "related": [
+   "ecliptic-lat",
+   "iau",
+   "phase-angle"
+  ]
+ },
+ "ecliptic-lat": {
+  "title": "Ecliptic latitude",
+  "short": "How far north (+) or south (−) of the ecliptic the Moon is.",
+  "body": [
+   "The Moon's orbit is tilted about 5.1°, so its latitude swings within about ±5.3° every draconic month.",
+   "Eclipses happen only when a new or full moon falls near 0° latitude, at a node."
+  ],
+  "related": [
+   "node",
+   "draconic",
+   "ecliptic"
+  ]
+ },
+ "ra-dec": {
+  "title": "Right ascension / declination",
+  "short": "The sky's version of longitude and latitude, projected from Earth's equator.",
+  "body": [
+   "RA is measured in hours (0–24h, where 1h = 15°) eastward from the March equinox. Dec is degrees north (+) or south (−) of the celestial equator.",
+   "J2000 means the coordinates are referred to Earth's orientation at noon on 1 January 2000, the standard star-chart epoch."
+  ],
+  "related": [
+   "ecliptic",
+   "precession"
+  ]
+ },
+ "libration": {
+  "title": "Libration",
+  "short": "A slow rocking that lets us peek around the edges of the Moon.",
+  "body": [
+   "The Moon always keeps the same face toward us, but its elliptical orbit and tilted axis make it seem to nod by up to ~7.9° east–west and ~6.7° north–south.",
+   "Over time we see about 59% of the lunar surface, not just 50%."
+  ],
+  "related": [
+   "distance",
+   "ecliptic-lat"
+  ]
+ },
+ "magnitude": {
+  "title": "Magnitude",
+  "short": "Brightness on the astronomers' scale, where lower means brighter.",
+  "body": [
+   "Each step of 1 is about 2.5× brighter. The full moon is about −12.7, Venus at its best is −4.6, and Sirius, the brightest star, is −1.5.",
+   "Because of shadows on its rough surface, a half-lit Moon is only about 1/10 as bright as a full one."
+  ],
+  "related": [
+   "illumination"
+  ]
+ },
+ "alt-az": {
+  "title": "Altitude / azimuth",
+  "short": "Where to look: height above your horizon and compass direction.",
+  "body": [
+   "Altitude is the angle above the horizon (negative means below it). Azimuth is the bearing: 0° north, 90° east, 180° south, 270° west.",
+   "These values need your location, which you enter manually and which never leaves the device. They include atmospheric refraction."
+  ],
+  "related": [
+   "moonrise",
+   "geocentric"
+  ]
+ },
+ "moonrise": {
+  "title": "Moonrise / moonset",
+  "short": "When the Moon's top edge crosses your horizon.",
+  "body": [
+   "On average the Moon rises about 50 minutes later each day, but the gap varies widely. Around the autumn equinox it can shrink to 20–30 minutes at mid-northern latitudes, giving several bright evenings in a row (the \"harvest moon\").",
+   "Some days have no moonrise or no moonset at all."
+  ],
+  "related": [
+   "alt-az",
+   "phase"
+  ]
+ },
+ "quarters": {
+  "title": "Principal phases",
+  "short": "New, First Quarter, Full and Last Quarter: the exact moments the phase angle reaches 0°, 90°, 180° and 270°.",
+  "body": [
+   "A \"quarter\" moon looks half lit. The name refers to the Moon being a quarter of the way around its cycle, not to the lit fraction.",
+   "In the calendar, dates with a principal phase have a purple day number."
+  ],
+  "related": [
+   "phase-angle",
+   "phase",
+   "synodic"
+  ]
+ },
+ "apsis": {
+  "title": "Perigee & apogee",
+  "short": "The closest (perigee) and farthest (apogee) points of the Moon's orbit.",
+  "body": [
+   "They repeat every anomalistic month (27.55 days). How close perigee gets varies through the year. The closest perigees coincide with full or new moon about every 14 months."
+  ],
+  "related": [
+   "distance",
+   "anomalistic",
+   "apparent-size"
+  ]
+ },
+ "node": {
+  "title": "Lunar nodes",
+  "short": "The two points where the Moon's tilted orbit crosses the ecliptic.",
+  "body": [
+   "At the ascending node the Moon moves north across the ecliptic; at the descending node it moves south. The nodes circle the ecliptic backwards once every 18.6 years.",
+   "Eclipses occur only when a new moon (solar eclipse) or full moon (lunar eclipse) happens close to a node."
+  ],
+  "related": [
+   "draconic",
+   "ecliptic-lat"
+  ]
+ },
+ "geocentric": {
+  "title": "Geocentric",
+  "short": "Measured from the centre of the Earth.",
+  "body": [
+   "Counts, phases and returns use the geocentric Moon, the standard convention, so they are the same for everyone on Earth.",
+   "From a point on the surface, parallax shifts the Moon by up to about 1°. That is why rise/set and altitude need your location."
+  ],
+  "related": [
+   "alt-az",
+   "moon-return"
+  ]
+ },
+ "utc-offset": {
+  "title": "Birth time zone",
+  "short": "The time zone of your birthplace, which fixes the exact instant you were born.",
+  "body": [
+   "Pick the zone by name (for example America/New_York). The app applies the daylight-saving rules that were in force on your birth date, so you don't need to work out the offset.",
+   "It matters: the Moon moves about 0.5° per hour, so an hour's error shifts your birth Moon and every return by about an hour. (The HTML prototype takes a plain UTC offset instead, which must include DST.)"
+  ],
+  "related": [
+   "days-lived",
+   "geocentric"
+  ]
+ },
+ "birth-coords": {
+  "title": "Birth coordinates",
+  "short": "Optional latitude and longitude of your birthplace.",
+  "body": [
+   "These are only used to tell whether the Moon was above the horizon when you were born, and where it was. Counts and returns don't need them. North and east are positive; south and west are negative."
+  ],
+  "related": [
+   "alt-az",
+   "geocentric"
+  ]
+ },
+ "synodic-ring": {
+  "title": "Outer ring: synodic month",
+  "short": "The phase cycle, with new moon at the top running clockwise through full moon at the bottom.",
+  "body": [
+   "The 30 segments are lunar days, shaded by how lit the Moon is. The purple marker is the phase now and the gold marker is the phase at your birth. Each time purple passes gold is a lunar birthday."
+  ],
+  "related": [
+   "synodic",
+   "lunar-birthday",
+   "phase-angle"
+  ]
+ },
+ "frame-ring": {
+  "title": "Inner ring: the sky",
+  "short": "The ecliptic as a circle, 0° at the top running clockwise, divided by the selected frame.",
+  "body": [
+   "Use the IAU / Sidereal / Tropical switch at the top to change the divisions. The white dot is the Moon now, gold is the Moon at your birth, and orange is the Sun. Each time white passes gold is a moon return."
+  ],
+  "related": [
+   "iau",
+   "sidereal-zodiac",
+   "tropical-zodiac",
+   "moon-return"
+  ]
+ },
+ "ophiuchus": {
+  "title": "Ophiuchus",
+  "short": "The \"13th zodiac constellation\": the ecliptic passes through it, but zodiac signs ignore it.",
+  "body": [
+   "The Sun is in front of Ophiuchus (the Serpent Bearer) from about 29 November to 18 December, longer than it spends in Scorpius. Only the IAU frame shows it."
+  ],
+  "related": [
+   "iau",
+   "sidereal-zodiac"
+  ]
+ },
+ "corvus": {
+  "title": "Corvus, the Crow",
+  "short": "A small constellation just south of Virgo, and the only crow in the sky.",
+  "body": [
+   "Its northern edge only just reaches the Moon's path. Between 1900 and 2100 the Moon enters Corvus only 5 times: 1935, 1954, 1991, about 7 January 2029, and 2084.",
+   "In Greek myth, Apollo set the crow in the sky as punishment for lying, placed forever just out of reach of the Cup (Crater)."
+  ],
+  "related": [
+   "iau",
+   "ecliptic-lat"
+  ]
+ },
+ "time-travel": {
+  "title": "Time travel",
+  "short": "Drag to view the Moon up to 30 days before or after now.",
+  "body": [
+   "Every screen updates to the chosen moment. Tap Now to return to live time."
+  ],
+  "related": [
+   "phase",
+   "lunar-day"
+  ]
+ }
+}
